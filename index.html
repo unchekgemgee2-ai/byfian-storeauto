@@ -9,30 +9,50 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #1e293b; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #1e293b; overflow-x: hidden; }
         .premium-card { background: white; border-radius: 1.5rem; border: 1px solid #f1f5f9; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
         .hidden { display: none; }
         .tab-active { color: #2563eb; border-bottom: 3px solid #2563eb; }
         .special-glow { border: 2px solid #3b82f6; background: linear-gradient(to right, #ffffff, #f0f7ff); }
+        
+        /* Animasi Notifikasi */
+        #fake-notif {
+            position: fixed; bottom: 20px; left: -300px;
+            background: white; padding: 12px 20px; border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-left: 5px solid #2563eb;
+            display: flex; align-items: center; gap: 12px; z-index: 1000;
+            transition: all 0.5s ease;
+        }
+        #fake-notif.show { left: 20px; }
     </style>
 </head>
 <body class="pb-28">
+
+    <div id="fake-notif">
+        <div class="bg-blue-100 p-2 rounded-full text-blue-600"><i class="fas fa-shopping-cart text-xs"></i></div>
+        <div>
+            <p id="notif-user" class="text-[10px] font-black leading-none">User</p>
+            <p id="notif-item" class="text-[9px] text-slate-500 font-bold uppercase italic">Membeli 1GB</p>
+        </div>
+    </div>
+
+    <a href="https://wa.me/628219711269" class="fixed bottom-6 right-6 bg-green-500 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-2xl z-[60] animate-bounce">
+        <i class="fab fa-whatsapp text-xl"></i>
+    </a>
 
     <div id="authScreen" class="fixed inset-0 z-[100] bg-white flex items-center justify-center px-6">
         <div class="w-full max-w-sm space-y-6 text-center">
             <div class="inline-block p-4 bg-blue-600 rounded-3xl shadow-xl mb-4"><i class="fas fa-bolt text-white text-3xl"></i></div>
             <h1 class="text-2xl font-black italic uppercase text-slate-800">BYFIAN <span class="text-blue-600">STORE</span></h1>
-            <div class="space-y-4">
-                <input type="text" id="loginPhone" placeholder="Masukkan Nomor HP" class="w-full p-4 rounded-2xl bg-slate-50 border outline-none font-bold text-sm text-center">
-                <button onclick="handleLogin()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black uppercase shadow-lg text-sm">Masuk Ke Store</button>
-            </div>
+            <input type="text" id="loginPhone" placeholder="Masukkan Nomor HP" class="w-full p-4 rounded-2xl bg-slate-50 border outline-none font-bold text-sm text-center">
+            <button onclick="handleLogin()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black uppercase shadow-lg text-sm">Masuk Ke Store</button>
         </div>
     </div>
 
     <div id="mainApp" class="hidden">
         <nav class="sticky top-0 z-50 bg-white border-b px-6 py-4">
             <div class="max-w-md mx-auto flex justify-between items-center font-extrabold italic uppercase text-[12px]">
-                <span class="text-slate-800 tracking-tighter">BYFIAN STORE</span>
+                <span class="text-slate-800 tracking-tighter italic">BYFIAN STORE</span>
                 <button onclick="logout()" class="text-red-500"><i class="fas fa-power-off"></i></button>
             </div>
         </nav>
@@ -44,45 +64,23 @@
 
         <div class="max-w-md mx-auto px-5 mt-6">
             <div id="viewBeli" class="space-y-6">
+                <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3 flex items-center justify-center space-x-2">
+                    <span class="relative flex h-2 w-2"><span class="animate-ping absolute h-full w-full rounded-full bg-blue-400 opacity-75"></span><span class="relative rounded-full h-2 w-2 bg-blue-600"></span></span>
+                    <p class="text-[9px] font-black text-blue-700 uppercase tracking-widest">Toko Sedang Buka (Fast Respon)</p>
+                </div>
+
                 <div class="premium-card p-6 text-center">
                     <p class="text-[9px] font-black text-blue-600 mb-3 uppercase italic tracking-widest">Metode Pembayaran</p>
                     <div class="mb-4 bg-slate-900 p-3 rounded-2xl text-white">
                         <p class="text-[11px] font-black tracking-widest">0895393598810</p>
-                        <p class="text-[7px] font-bold text-blue-400 uppercase italic">Dana / Gopay A.N FIAN</p>
+                        <p class="text-[7px] font-bold text-blue-400 uppercase italic leading-none">Dana / Gopay A.N FIAN</p>
                     </div>
                     <img src="https://i.ibb.co.com/3wC1Zpm/qris.jpg" onclick="zoomQR()" class="w-44 mx-auto rounded-xl shadow-sm cursor-zoom-in">
-                    <p class="text-[8px] font-bold text-slate-400 mt-2 uppercase italic">*Klik Beli & Kirim Bukti Transfer ke WA*</p>
                 </div>
 
                 <div id="productList" class="space-y-3 pb-10">
                     <p class="text-[10px] font-black text-slate-400 uppercase italic mb-2 text-center tracking-widest">🔥 Menu Spesial</p>
-                    
-                    <div class="grid grid-cols-1 gap-3">
-                        <div class="premium-card p-4 flex justify-between items-center special-glow">
-                            <div class="font-black text-[11px] uppercase text-slate-800">💥 PARTNER <span class="text-blue-600">Rp 3.000</span></div>
-                            <button onclick="buy('PARTNER', '3.000')" class="bg-blue-600 text-white text-[8px] font-black px-4 py-2 rounded-xl uppercase">Beli</button>
-                        </div>
-                        <div class="premium-card p-4 flex justify-between items-center special-glow">
-                            <div class="font-black text-[11px] uppercase text-slate-800">💥 ADMIN PANEL <span class="text-blue-600">Rp 5.000</span></div>
-                            <button onclick="buy('ADMIN PANEL', '5.000')" class="bg-blue-600 text-white text-[8px] font-black px-4 py-2 rounded-xl uppercase">Beli</button>
-                        </div>
-                        <div class="premium-card p-4 flex justify-between items-center special-glow">
-                            <div class="font-black text-[11px] uppercase text-slate-800">💥 OWNER <span class="text-blue-600">Rp 7.000</span></div>
-                            <button onclick="buy('OWNER', '7.000')" class="bg-blue-600 text-white text-[8px] font-black px-4 py-2 rounded-xl uppercase">Beli</button>
-                        </div>
-                        <div class="premium-card p-4 flex justify-between items-center special-glow">
-                            <div class="font-black text-[11px] uppercase text-slate-800">💥 CEO <span class="text-blue-600">Rp 7.500</span></div>
-                            <button onclick="buy('CEO', '7.500')" class="bg-blue-600 text-white text-[8px] font-black px-4 py-2 rounded-xl uppercase">Beli</button>
-                        </div>
-                        <div class="premium-card p-4 flex justify-between items-center special-glow">
-                            <div class="font-black text-[11px] uppercase text-slate-800">💥 DEV <span class="text-blue-600">Rp 8.400</span></div>
-                            <button onclick="buy('DEV', '8.400')" class="bg-blue-600 text-white text-[8px] font-black px-4 py-2 rounded-xl uppercase">Beli</button>
-                        </div>
-                        <div class="premium-card p-4 flex justify-between items-center special-glow">
-                            <div class="font-black text-[11px] uppercase text-slate-800">💥 MEMBER VIP 15K <span class="text-blue-600">Rp 15.000</span></div>
-                            <button onclick="buy('MEMBER VIP 15K', '15.000')" class="bg-blue-600 text-white text-[8px] font-black px-4 py-2 rounded-xl uppercase">Beli</button>
-                        </div>
-                    </div>
+                    <div class="grid grid-cols-1 gap-3" id="specialContainer"></div>
 
                     <p class="text-[10px] font-black text-slate-400 uppercase italic mt-6 mb-2 text-center tracking-widest">📦 Katalog Kuota</p>
                     <div id="quotaContainer" class="space-y-3"></div>
@@ -90,91 +88,91 @@
             </div>
 
             <div id="viewRiwayat" class="hidden space-y-3 pb-10">
-                <p class="text-[10px] font-black text-slate-400 uppercase italic text-center mb-4 tracking-widest">Catatan Transaksi</p>
                 <div id="historyList" class="space-y-3"></div>
             </div>
         </div>
     </div>
 
     <script>
-        const NO_ADMIN = "628219711269"; // Nomor baru Bos Fian
+        const NO_ADMIN = "628219711269";
         const QRIS_URL = "https://i.ibb.co.com/3wC1Zpm/qris.jpg";
         
         const products = [
             { size: "1GB", price: "1.000" }, { size: "2GB", price: "2.000" },
             { size: "3GB", price: "3.000" }, { size: "4GB", price: "4.000" },
             { size: "5GB", price: "5.000" }, { size: "6GB", price: "6.000" },
-            { size: "7GB", price: "7.000" }, { size: "8GB", price: "8.000" },
-            { size: "9GB", price: "9.000" }, { size: "10GB", price: "10.000" },
-            { size: "UNLIMITED", price: "11.000" }
+            { size: "10GB", price: "10.000" }, { size: "UNLIMITED", price: "11.000" }
         ];
+
+        const specials = [
+            { name: "PARTNER", price: "3.000" }, { name: "ADMIN PANEL", price: "5.000" },
+            { name: "OWNER", price: "7.000" }, { name: "CEO", price: "7.500" },
+            { name: "DEV", price: "8.400" }, { name: "MEMBER VIP", price: "15.000" }
+        ];
+
+        const randomNames = ["Bagas", "Siti", "Rizky", "Amelia", "Fauzan", "Dewi", "Putra", "Lestari", "0812****", "0895****", "0821****", "Gibran", "Tiara"];
+
+        function renderProducts() {
+            const sc = document.getElementById('specialContainer');
+            const qc = document.getElementById('quotaContainer');
+            sc.innerHTML = ''; qc.innerHTML = '';
+            
+            specials.forEach(s => {
+                sc.innerHTML += `<div class="premium-card p-4 flex justify-between items-center special-glow"><div class="font-black text-[11px] uppercase text-slate-800">💥 ${s.name} <span class="text-blue-600 ml-1">Rp ${s.price}</span></div><button onclick="buy('${s.name}', '${s.price}')" class="bg-blue-600 text-white text-[8px] font-black px-4 py-2 rounded-xl uppercase">Beli</button></div>`;
+            });
+            
+            products.forEach(p => {
+                qc.innerHTML += `<div class="premium-card p-4 flex justify-between items-center"><div class="font-black text-[11px] uppercase text-slate-700 tracking-tighter">${p.size} <span class="mx-1 text-slate-300">—</span> <span class="text-blue-600">Rp ${p.price}</span></div><button onclick="buy('${p.size}', '${p.price}')" class="bg-slate-900 text-white text-[8px] font-black px-4 py-2.5 rounded-xl uppercase">Beli</button></div>`;
+            });
+        }
 
         function buy(item, price) {
             const u = JSON.parse(localStorage.getItem('fian_logged_in'));
             const date = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
-            
-            // Simpan ke Riwayat
             let history = JSON.parse(localStorage.getItem('history_' + (u ? u.phone : 'guest'))) || [];
             history.push({ item, price, date });
             localStorage.setItem('history_' + (u ? u.phone : 'guest'), JSON.stringify(history));
 
-            // Link WA Otomatis
-            const pesanWA = `Halo Admin FIAN, saya ingin konfirmasi pembelian:
-            
-📦 Produk: ${item}
-💰 Harga: Rp ${price}
-📱 Nomor HP: ${u ? u.phone : '-'}
-
-Saya sudah transfer. Mohon segera diproses!`;
-
-            window.location.href = `https://wa.me/${NO_ADMIN}?text=${encodeURIComponent(pesanWA)}`;
+            const pesan = `Halo Admin FIAN, saya mau beli:\n\n📦 Produk: ${item}\n💰 Harga: Rp ${price}\n📱 HP: ${u ? u.phone : '-'}\n\nMohon diproses!`;
+            window.location.href = `https://wa.me/${NO_ADMIN}?text=${encodeURIComponent(pesan)}`;
         }
+
+        // Fitur Fake Notif
+        function showFakeNotif() {
+            const name = randomNames[Math.floor(Math.random() * randomNames.length)];
+            const allItems = [...products.map(p => p.size), ...specials.map(s => s.name)];
+            const item = allItems[Math.floor(Math.random() * allItems.length)];
+            
+            document.getElementById('notif-user').innerText = name;
+            document.getElementById('notif-item').innerText = "Baru Saja Membeli " + item;
+            
+            const el = document.getElementById('fake-notif');
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 4000);
+        }
+
+        setInterval(showFakeNotif, 8000); // Muncul setiap 8 detik
 
         function switchTab(t) {
-            if(t === 'beli') {
-                document.getElementById('viewBeli').classList.remove('hidden');
-                document.getElementById('viewRiwayat').classList.add('hidden');
-                document.getElementById('tabBeli').classList.add('tab-active');
-                document.getElementById('tabRiwayat').classList.remove('tab-active');
-            } else {
-                document.getElementById('viewBeli').classList.add('hidden');
-                document.getElementById('viewRiwayat').classList.remove('hidden');
-                document.getElementById('tabBeli').classList.remove('tab-active');
-                document.getElementById('tabRiwayat').classList.add('tab-active');
-                renderHistory();
-            }
-        }
-
-        function renderProducts() {
-            const container = document.getElementById('quotaContainer');
-            container.innerHTML = '';
-            products.forEach(p => {
-                container.innerHTML += `
-                    <div class="premium-card p-4 flex justify-between items-center">
-                        <div class="font-black text-[11px] uppercase text-slate-700 tracking-tighter">${p.size} <span class="mx-1 text-slate-300">—</span> <span class="text-blue-600">Rp ${p.price}</span></div>
-                        <button onclick="buy('${p.size}', '${p.price}')" class="bg-slate-900 text-white text-[8px] font-black px-4 py-2.5 rounded-xl uppercase active:scale-90">Beli</button>
-                    </div>`;
-            });
+            document.getElementById('viewBeli').classList.toggle('hidden', t !== 'beli');
+            document.getElementById('viewRiwayat').classList.toggle('hidden', t === 'beli');
+            document.getElementById('tabBeli').className = t === 'beli' ? 'flex-1 py-4 font-black text-[10px] uppercase tab-active' : 'flex-1 py-4 font-black text-[10px] uppercase text-slate-400';
+            document.getElementById('tabRiwayat').className = t !== 'beli' ? 'flex-1 py-4 font-black text-[10px] uppercase tab-active' : 'flex-1 py-4 font-black text-[10px] uppercase text-slate-400';
+            if(t === 'riwayat') renderHistory();
         }
 
         function renderHistory() {
             const container = document.getElementById('historyList');
             const u = JSON.parse(localStorage.getItem('fian_logged_in'));
             const history = JSON.parse(localStorage.getItem('history_' + (u ? u.phone : 'guest'))) || [];
-            if(history.length === 0) {
-                container.innerHTML = '<div class="text-center py-10 text-slate-400 text-[10px] font-bold uppercase tracking-widest">Belum ada transaksi</div>';
-                return;
-            }
-            container.innerHTML = '';
-            history.slice().reverse().forEach(h => {
-                container.innerHTML += `<div class="premium-card p-4 flex justify-between items-center border-l-4 border-l-blue-600"><div><p class="text-[10px] font-black uppercase text-slate-800">${h.item}</p><p class="text-[7px] text-slate-400 font-bold uppercase">${h.date}</p></div><div class="text-right"><p class="text-[9px] font-black text-blue-600">Rp ${h.price}</p><p class="text-[7px] font-black text-orange-500 uppercase italic">Pending</p></div></div>`;
-            });
+            if(history.length === 0) { container.innerHTML = '<div class="text-center py-10 text-slate-400 text-[10px] font-bold uppercase tracking-widest">Belum ada transaksi</div>'; return; }
+            container.innerHTML = history.slice().reverse().map(h => `<div class="premium-card p-4 flex justify-between items-center border-l-4 border-l-blue-600"><div><p class="text-[10px] font-black uppercase text-slate-800">${h.item}</p><p class="text-[7px] text-slate-400 font-bold uppercase">${h.date}</p></div><div class="text-right"><p class="text-[9px] font-black text-blue-600">Rp ${h.price}</p><p class="text-[7px] font-black text-orange-500 uppercase italic">Pending</p></div></div>`).join('');
         }
 
         function handleLogin() {
             const p = document.getElementById('loginPhone').value;
-            if(p.length >= 10) { localStorage.setItem('fian_logged_in', JSON.stringify({name: 'User', phone: p})); checkAuth(); }
-            else { Swal.fire({ icon: 'error', text: 'Nomor HP minimal 10 digit!' }); }
+            if(p.length >= 10) { localStorage.setItem('fian_logged_in', JSON.stringify({phone: p})); checkAuth(); }
+            else { Swal.fire({ icon: 'error', text: 'Nomor HP tidak valid!' }); }
         }
 
         function checkAuth() {
@@ -187,5 +185,5 @@ Saya sudah transfer. Mohon segera diproses!`;
         checkAuth();
     </script>
 </body>
-                  </html>
-  
+                        </html>
+                        
